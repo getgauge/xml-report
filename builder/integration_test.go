@@ -1,6 +1,3 @@
-//go:build linux || darwin
-// +build linux darwin
-
 /*----------------------------------------------------------------
  *  Copyright (c) ThoughtWorks, Inc.
  *  Licensed under the Apache License, Version 2.0
@@ -10,29 +7,36 @@
 package builder
 
 import (
+	"context"
+	"embed"
 	"encoding/xml"
-	"os"
-	"path/filepath"
-
-	"strings"
 
 	"github.com/getgauge/gauge-proto/go/gauge_messages"
-	"github.com/lestrrat-go/libxml2"
-	"github.com/lestrrat-go/libxml2/xsd"
+	"github.com/lestrrat-go/helium"
+	"github.com/lestrrat-go/helium/xsd"
 	. "gopkg.in/check.v1"
 )
+
+//go:embed _testdata/junit.xsd
+var junitSchemaFS embed.FS
 
 var junitSchema *xsd.Schema
 
 func init() {
-	schema, err := os.ReadFile(filepath.Join("_testdata", "junit.xsd"))
+	ctx := context.Background()
+	schemaData, err := junitSchemaFS.ReadFile("_testdata/junit.xsd")
 	if err != nil {
 		panic(err)
 	}
-	junitSchema, err = xsd.Parse(schema)
+	schemaDoc, err := helium.NewParser().Parse(ctx, schemaData)
 	if err != nil {
 		panic(err)
 	}
+	schema, err := xsd.NewCompiler().Compile(ctx, schemaDoc)
+	if err != nil {
+		panic(err)
+	}
+	junitSchema = schema
 }
 
 func (s *MySuite) TestToVerifyXmlContent(c *C) {
@@ -435,15 +439,9 @@ func (s *MySuite) TestToVerifyXmlContentForErroredSpec(c *C) {
 	})
 }
 
-func assertXmlValidation(xml []byte, c *C) {
-	doc, err := libxml2.Parse(xml)
-	c.Assert(err, Equals, nil)
-	err = junitSchema.Validate(doc)
-	if err != nil {
-		var errors []string
-		for _, e := range err.(xsd.SchemaValidationError).Errors() {
-			errors = append(errors, e.Error())
-		}
-		c.Assert(err, Equals, nil, Commentf(strings.Join(errors, "\n")))
-	}
+func assertXmlValidation(data []byte, c *C) {
+	ctx := context.Background()
+	doc, err := helium.NewParser().Parse(ctx, data)
+	c.Assert(err, IsNil)
+	c.Assert(xsd.NewValidator(junitSchema).Validate(ctx, doc), IsNil)
 }
