@@ -7,11 +7,13 @@
 package builder
 
 import (
+	"context"
 	"embed"
 	"encoding/xml"
 
-	"github.com/cB-Sigma/xsd"
 	"github.com/getgauge/gauge-proto/go/gauge_messages"
+	"github.com/lestrrat-go/helium"
+	"github.com/lestrrat-go/helium/xsd"
 	. "gopkg.in/check.v1"
 )
 
@@ -21,11 +23,20 @@ var junitSchemaFS embed.FS
 var junitSchema *xsd.Schema
 
 func init() {
-	var err error
-	junitSchema, err = xsd.Load(junitSchemaFS, "_testdata/junit.xsd")
+	ctx := context.Background()
+	schemaData, err := junitSchemaFS.ReadFile("_testdata/junit.xsd")
 	if err != nil {
 		panic(err)
 	}
+	schemaDoc, err := helium.NewParser().Parse(ctx, schemaData)
+	if err != nil {
+		panic(err)
+	}
+	schema, err := xsd.NewCompiler().Compile(ctx, schemaDoc)
+	if err != nil {
+		panic(err)
+	}
+	junitSchema = schema
 }
 
 func (s *MySuite) TestToVerifyXmlContent(c *C) {
@@ -429,5 +440,8 @@ func (s *MySuite) TestToVerifyXmlContentForErroredSpec(c *C) {
 }
 
 func assertXmlValidation(data []byte, c *C) {
-	c.Assert(junitSchema.Validate(data), IsNil)
+	ctx := context.Background()
+	doc, err := helium.NewParser().Parse(ctx, data)
+	c.Assert(err, IsNil)
+	c.Assert(xsd.NewValidator(junitSchema).Validate(ctx, doc), IsNil)
 }

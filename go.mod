@@ -3,14 +3,15 @@ module github.com/getgauge/xml-report
 go 1.27.0
 
 require (
-	github.com/cB-Sigma/xsd v1.0.0
 	github.com/getgauge/common v0.0.0-20260302065729-fff3970eabd9
 	github.com/getgauge/gauge-proto/go/gauge_messages v0.0.0-20260501072920-7c87971d2255
+	github.com/lestrrat-go/helium v0.12.0
 	google.golang.org/grpc v1.85.0
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c
 )
 
 require (
+	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/dmotylev/goproperties v0.0.0-20140630191356-7cbffbaada47 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
