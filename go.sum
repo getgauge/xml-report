@@ -1,3 +1,5 @@
+github.com/cB-Sigma/xsd v1.0.0 h1:+C0390Lfe4BPR0JAEn/M5GZSa63rx1toj4nUqD1X4GY=
+github.com/cB-Sigma/xsd v1.0.0/go.mod h1:SjPBhCFxsTx2jI2PLpuzZoaw25qTVd1M+O2Idp4oYDM=
 github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
 github.com/dmotylev/goproperties v0.0.0-20140630191356-7cbffbaada47 h1:sP2APvSdZpfBiousrppBZNOvu+TE79Myq4kkmmrtSuI=
 github.com/dmotylev/goproperties v0.0.0-20140630191356-7cbffbaada47/go.mod h1:f2V6964+f0p8Asqy8mIK5cKyyVc6MP9PFzGVNRcnYJQ=

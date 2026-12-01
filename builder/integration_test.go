@@ -7,13 +7,26 @@
 package builder
 
 import (
-	"bytes"
+	"embed"
 	"encoding/xml"
-	"io"
 
+	"github.com/cB-Sigma/xsd"
 	"github.com/getgauge/gauge-proto/go/gauge_messages"
 	. "gopkg.in/check.v1"
 )
+
+//go:embed _testdata/junit.xsd
+var junitSchemaFS embed.FS
+
+var junitSchema *xsd.Schema
+
+func init() {
+	var err error
+	junitSchema, err = xsd.Load(junitSchemaFS, "_testdata/junit.xsd")
+	if err != nil {
+		panic(err)
+	}
+}
 
 func (s *MySuite) TestToVerifyXmlContent(c *C) {
 	value := gauge_messages.ProtoItem_Scenario
@@ -416,12 +429,5 @@ func (s *MySuite) TestToVerifyXmlContentForErroredSpec(c *C) {
 }
 
 func assertXmlValidation(data []byte, c *C) {
-	decoder := xml.NewDecoder(bytes.NewReader(data))
-	for {
-		_, err := decoder.Token()
-		if err == io.EOF {
-			return
-		}
-		c.Assert(err, IsNil)
-	}
+	c.Assert(junitSchema.Validate(data), IsNil)
 }

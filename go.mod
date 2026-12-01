@@ -10,6 +10,7 @@ require (
 )
 
 require (
+	github.com/cB-Sigma/xsd v1.0.0 // indirect
 	github.com/dmotylev/goproperties v0.0.0-20140630191356-7cbffbaada47 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
