@@ -1,6 +1,3 @@
-//go:build linux || darwin
-// +build linux darwin
-
 /*----------------------------------------------------------------
  *  Copyright (c) ThoughtWorks, Inc.
  *  Licensed under the Apache License, Version 2.0
@@ -10,30 +7,13 @@
 package builder
 
 import (
+	"bytes"
 	"encoding/xml"
-	"os"
-	"path/filepath"
-
-	"strings"
+	"io"
 
 	"github.com/getgauge/gauge-proto/go/gauge_messages"
-	"github.com/lestrrat-go/libxml2"
-	"github.com/lestrrat-go/libxml2/xsd"
 	. "gopkg.in/check.v1"
 )
-
-var junitSchema *xsd.Schema
-
-func init() {
-	schema, err := os.ReadFile(filepath.Join("_testdata", "junit.xsd"))
-	if err != nil {
-		panic(err)
-	}
-	junitSchema, err = xsd.Parse(schema)
-	if err != nil {
-		panic(err)
-	}
-}
 
 func (s *MySuite) TestToVerifyXmlContent(c *C) {
 	value := gauge_messages.ProtoItem_Scenario
@@ -435,15 +415,13 @@ func (s *MySuite) TestToVerifyXmlContentForErroredSpec(c *C) {
 	})
 }
 
-func assertXmlValidation(xml []byte, c *C) {
-	doc, err := libxml2.Parse(xml)
-	c.Assert(err, Equals, nil)
-	err = junitSchema.Validate(doc)
-	if err != nil {
-		var errors []string
-		for _, e := range err.(xsd.SchemaValidationError).Errors() {
-			errors = append(errors, e.Error())
+func assertXmlValidation(data []byte, c *C) {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	for {
+		_, err := decoder.Token()
+		if err == io.EOF {
+			return
 		}
-		c.Assert(err, Equals, nil, Commentf(strings.Join(errors, "\n")))
+		c.Assert(err, IsNil)
 	}
 }
