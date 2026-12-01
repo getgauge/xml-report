@@ -3,6 +3,7 @@ module github.com/getgauge/xml-report
 go 1.27.0
 
 require (
+	github.com/cB-Sigma/xsd v1.0.0
 	github.com/getgauge/common v0.0.0-20260302065729-fff3970eabd9
 	github.com/getgauge/gauge-proto/go/gauge_messages v0.0.0-20260501072920-7c87971d2255
 	google.golang.org/grpc v1.85.0
@@ -10,7 +11,6 @@ require (
 )
 
 require (
-	github.com/cB-Sigma/xsd v1.0.0 // indirect
 	github.com/dmotylev/goproperties v0.0.0-20140630191356-7cbffbaada47 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
